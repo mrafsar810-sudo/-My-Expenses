@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="ur" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mera Kharcha – Hisab Kitab</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0c1a;
+    --card: #1a1630;
+    --card2: #211d3a;
+    --accent: #f5a623;
+    --accent2: #e05c2e;
+    --green: #2ecc71;
+    --red: #e74c3c;
+    --text: #f0eaff;
+    --muted: #8878aa;
+    --border: #2e2850;
+    --shadow: 0 8px 32px rgba(0,0,0,0.45);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Poppins', sans-serif;
+    min-height: 100vh;
+    padding: 0 0 60px 0;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #1a0533 0%, #0f0c1a 60%, #1a1005 100%);
+    padding: 28px 20px 20px;
+    text-align: center;
+    border-bottom: 2px solid var(--accent);
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -40px; left: -40px; right: -40px;
+    height: 120px;
+    background: radial-gradient(ellipse at 50% 0%, rgba(245,166,35,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header h1 {
+    font-family: 'Amiri', serif;
+    font-size: 2rem;
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-shadow: 0 0 24px rgba(245,166,35,0.4);
+  }
+  .header p {
+    color: var(--muted);
+    font-size: 0.78rem;
+    margin-top: 4px;
+    letter-spacing: 0.5px;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px 12px 0;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: var(--card2);
+    border: 1.5px solid var(--border);
+    color: var(--muted);
+    padding: 7px 18px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-family: 'Poppins', sans-serif;
+    transition: all 0.2s;
+  }
+  .tab-btn.active, .tab-btn:hover {
+    background: var(--accent);
+    color: #0f0c1a;
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* SECTION */
+  .section { display: none; padding: 16px 14px; max-width: 480px; margin: 0 auto; }
+  .section.active { display: block; }
+
+  /* ADD KHARCHA */
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+    margin-bottom: 16px;
+  }
+  .cat-btn {
+    background: var(--card2);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 6px 10px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .cat-btn .emoji { font-size: 1.6rem; display: block; }
+  .cat-btn .label { font-size: 0.68rem; color: var(--muted); margin-top: 4px; display: block; }
+  .cat-btn.selected {
+    border-color: var(--accent);
+    background: rgba(245,166,35,0.12);
+    box-shadow: 0 0 12px rgba(245,166,35,0.25);
+  }
+  .cat-btn.selected .label { color: var(--accent); }
+
+  .form-card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 18px;
+    border: 1.5px solid var(--border);
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .form-card label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .form-card input, .form-card textarea, .form-card select {
+    width: 100%;
+    background: var(--card2);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.9rem;
+    font-family: 'Poppins', sans-serif;
+    margin-bottom: 12px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-card input:focus, .form-card textarea:focus {
+    border-color: var(--accent);
+  }
+  .form-card textarea { resize: none; height: 60px; }
+
+  .btn-add {
+    width: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border: none;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 14px;
+    border-radius: 14px;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 18px rgba(245,166,35,0.3);
+    transition: transform 0.15s, box-shadow 0.15s;
+    font-family: 'Poppins', sans-serif;
+  }
+  .btn-add:active { transform: scale(0.97); }
+
+  /* SUMMARY CARDS */
+  .summary-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .sum-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 16px 14px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .sum-card .sum-label { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .sum-card .sum-val { font-size: 1.4rem; font-weight: 700; margin-top: 4px; color: var(--accent); }
+  .sum-card.green .sum-val { color: var(--green); }
+  .sum-card.red .sum-val { color: var(--red); }
+
+  /* LIST */
+  .list-title {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin: 18px 0 10px;
+  }
+  .entry-item {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 9px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .entry-emoji { font-size: 1.5rem; min-width: 36px; text-align: center; }
+  .entry-info { flex: 1; }
+  .entry-name { font-size: 0.88rem; font-weight: 600; }
+  .entry-meta { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+  .entry-amt {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .entry-del {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 4px 6px;
+    border-radius: 8px;
+    transition: color 0.2s, background 0.2s;
+  }
+  .entry-del:hover { color: var(--red); background: rgba(231,76,60,0.1); }
+
+  /* CHART BARS */
+  .chart-section { margin-top: 10px; }
+  .chart-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .chart-bar-label { font-size: 0.72rem; color: var(--muted); min-width: 80px; }
+  .chart-bar-wrap { flex: 1; background: var(--card2); border-radius: 99px; height: 14px; overflow: hidden; }
+  .chart-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.5s ease; }
+  .chart-bar-amt { font-size: 0.72rem; color: var(--accent); min-width: 56px; text-align: right; }
+
+  /* MONTH / YEAR FILTER */
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .filter-row select {
+    background: var(--card2);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 0.8rem;
+    font-family: 'Poppins', sans-serif;
+    flex: 1;
+    outline: none;
+    cursor: pointer;
+  }
+
+  /* TIPS */
+  .tip-box {
+    background: linear-gradient(135deg, rgba(245,166,35,0.08), rgba(224,92,46,0.08));
+    border: 1.5px solid rgba(245,166,35,0.25);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .tip-box .tip-title { font-size: 0.8rem; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+  .tip-box p { font-size: 0.75rem; color: var(--muted); line-height: 1.6; }
+
+  .empty-state {
+    text-align: center;
+    color: var(--muted);
+    padding: 36px 20px;
+    font-size: 0.82rem;
+  }
+  .empty-state .big { font-size: 2.5rem; margin-bottom: 10px; }
+
+  .section-heading {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-heading span { color: var(--accent); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--green);
+    color: #fff;
+    padding: 10px 24px;
+    border-radius: 30px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    z-index: 9999;
+    transition: transform 0.35s cubic-bezier(.4,2,.6,1);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* Yearly month list */
+  .month-row {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .month-row .m-name { font-size: 0.85rem; font-weight: 600; }
+  .month-row .m-amt { font-size: 0.95rem; font-weight: 700; color: var(--accent); }
+
+  /* Daily Budget */
+  .budget-section {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .budget-section label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: block;
+    margin-bottom: 6px;
+  }
+  .budget-input-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .budget-input-row input {
+    flex: 1;
+    background: var(--card2);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 0.9rem;
+    font-family: 'Poppins', sans-serif;
+    outline: none;
+  }
+  .budget-input-row button {
+    background: var(--accent);
+    border: none;
+    color: #0f0c1a;
+    border-radius: 10px;
+    padding: 9px 16px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Poppins', sans-serif;
+  }
+  .progress-wrap { margin-top: 12px; }
+  .progress-label { font-size: 0.7rem; color: var(--muted); margin-bottom: 5px; display: flex; justify-content: space-between; }
+  .progress-bar { background: var(--card2); border-radius: 99px; height: 12px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 99px; transition: width 0.5s, background 0.5s; background: var(--green); }
+  .progress-fill.warn { background: var(--accent); }
+  .progress-fill.over { background: var(--red); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>💰 Mera Kharcha</h1>
+  <p>Rozana ka hisab • Mahine ka hisab • Saal ka hisab</p>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('add')">➕ Add Karo</button>
+  <button class="tab-btn" onclick="showTab('today')">📅 Aaj</button>
+  <button class="tab-btn" onclick="showTab('month')">📆 Mahina</button>
+  <button class="tab-btn" onclick="showTab('year')">📊 Saal</button>
+</div>
+
+<!-- ADD TAB -->
+<div class="section active" id="tab-add">
+  <div class="section-heading">🧾 <span>Kharcha</span> Daalo</div>
+
+  <div class="category-grid" id="catGrid"></div>
+
+  <div class="form-card">
+    <label>Raqam (₹)</label>
+    <input type="number" id="amt" placeholder="Jaise: 20, 50, 100..." min="1">
+    <label>Note (optional)</label>
+    <textarea id="note" placeholder="Jaise: subeh ki chai, do sigrette..."></textarea>
+    <label>Tarikh</label>
+    <input type="date" id="dateInput">
+  </div>
+
+  <button class="btn-add" onclick="addEntry()">✅ Hisab Mein Daalo</button>
+</div>
+
+<!-- TODAY TAB -->
+<div class="section" id="tab-today">
+  <div class="section-heading">📅 Aaj ka <span>Hisab</span></div>
+
+  <div class="budget-section">
+    <label>Rozana Budget Set Karo (₹)</label>
+    <div class="budget-input-row">
+      <input type="number" id="budgetInput" placeholder="Jaise: 200">
+      <button onclick="saveBudget()">Set</button>
+    </div>
+    <div class="progress-wrap" id="budgetProgress" style="display:none">
+      <div class="progress-label">
+        <span id="spentLbl">Kharch: ₹0</span>
+        <span id="budgetLbl">Budget: ₹0</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="summary-row">
+    <div class="sum-card"><div class="sum-label">Aaj Total</div><div class="sum-val" id="todayTotal">₹0</div></div>
+    <div class="sum-card"><div class="sum-label">Items</div><div class="sum-val" id="todayCount">0</div></div>
+  </div>
+
+  <div class="list-title">Aaj ki Entries</div>
+  <div id="todayList"></div>
+</div>
+
+<!-- MONTH TAB -->
+<div class="section" id="tab-month">
+  <div class="section-heading">📆 Mahine ka <span>Hisab</span></div>
+
+  <div class="filter-row">
+    <select id="monthSel" onchange="renderMonth()"></select>
+    <select id="yearSelM" onchange="renderMonth()"></select>
+  </div>
+
+  <div class="summary-row">
+    <div class="sum-card"><div class="sum-label">Total Kharcha</div><div class="sum-val" id="monthTotal">₹0</div></div>
+    <div class="sum-card"><div class="sum-label">Rozana Avg</div><div class="sum-val" id="monthAvg">₹0</div></div>
+  </div>
+
+  <div class="chart-section" id="monthChart"></div>
+
+  <div class="list-title">Is Mahine ki Entries</div>
+  <div id="monthList"></div>
+</div>
+
+<!-- YEAR TAB -->
+<div class="section" id="tab-year">
+  <div class="section-heading">📊 Saal ka <span>Hisab</span></div>
+
+  <div class="filter-row">
+    <select id="yearSelY" onchange="renderYear()"></select>
+  </div>
+
+  <div class="summary-row">
+    <div class="sum-card"><div class="sum-label">Saal Total</div><div class="sum-val red" id="yearTotal">₹0</div></div>
+    <div class="sum-card green"><div class="sum-label">Mahine Avg</div><div class="sum-val" id="yearAvg">₹0</div></div>
+  </div>
+
+  <div class="tip-box" id="yearTip">
+    <div class="tip-title">💡 Samajh lo:</div>
+    <p id="yearTipText">Pehle kuch entries add karo, phir saal ka pura hisab yahan dikhe ga!</p>
+  </div>
+
+  <div class="list-title">Mahine ke Hisab se</div>
+  <div id="yearList"></div>
+</div>
+
+<div class="toast" id="toast">✅ Daakhil ho gaya!</div>
+
+<script>
+// CATEGORIES
+const CATS = [
+  { id: 'tambaku', emoji: '🚬', label: 'Tambaku / Sigret' },
+  { id: 'chai', emoji: '☕', label: 'Chai / Coffee' },
+  { id: 'paratha', emoji: '🫓', label: 'Paratha / Nashta' },
+  { id: 'naasta', emoji: '🍟', label: 'Sham Naasta' },
+  { id: 'khana', emoji: '🍛', label: 'Khana' },
+  { id: 'other', emoji: '🛍️', label: 'Kuch Aur' },
+];
+
+let selectedCat = null;
+
+// Build category grid
+const grid = document.getElementById('catGrid');
+CATS.forEach(c => {
+  const btn = document.createElement('div');
+  btn.className = 'cat-btn';
+  btn.id = 'cat-' + c.id;
+  btn.innerHTML = `<span class="emoji">${c.emoji}</span><span class="label">${c.label}</span>`;
+  btn.onclick = () => selectCat(c.id);
+  grid.appendChild(btn);
+});
+
+function selectCat(id) {
+  selectedCat = id;
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('cat-' + id).classList.add('selected');
+}
+
+// Set today's date as default
+const today = new Date();
+document.getElementById('dateInput').value = today.toISOString().split('T')[0];
+
+// STORAGE
+function getEntries() { return JSON.parse(localStorage.getItem('kharcha_entries') || '[]'); }
+function saveEntries(arr) { localStorage.setItem('kharcha_entries', JSON.stringify(arr)); }
+function getBudget() { return parseFloat(localStorage.getItem('kharcha_budget') || '0'); }
+
+// ADD ENTRY
+function addEntry() {
+  const amt = parseFloat(document.getElementById('amt').value);
+  const note = document.getElementById('note').value.trim();
+  const date = document.getElementById('dateInput').value;
+
+  if (!selectedCat) { showToast('❗ Category chunno pehle!', true); return; }
+  if (!amt || amt <= 0) { showToast('❗ Sahi raqam daalo!', true); return; }
+  if (!date) { showToast('❗ Tarikh chunno!', true); return; }
+
+  const cat = CATS.find(c => c.id === selectedCat);
+  const entry = {
+    id: Date.now(),
+    cat: selectedCat,
+    emoji: cat.emoji,
+    label: cat.label,
+    amt,
+    note,
+    date,
+    time: new Date().toLocaleTimeString('ur-PK', { hour: '2-digit', minute: '2-digit' })
+  };
+
+  const entries = getEntries();
+  entries.push(entry);
+  saveEntries(entries);
+
+  // Reset
+  document.getElementById('amt').value = '';
+  document.getElementById('note').value = '';
+  selectedCat = null;
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('selected'));
+
+  showToast('✅ Hisab mein daakhil ho gaya!');
+  renderAll();
+}
+
+function deleteEntry(id) {
+  const entries = getEntries().filter(e => e.id !== id);
+  saveEntries(entries);
+  renderAll();
+  showToast('🗑️ Mita diya!');
+}
+
+// BUDGET
+function saveBudget() {
+  const v = parseFloat(document.getElementById('budgetInput').value);
+  if (v > 0) { localStorage.setItem('kharcha_budget', v); renderToday(); }
+}
+
+// TABS
+function showTab(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+  renderAll();
+}
+
+// TOAST
+function showToast(msg, err) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = err ? 'var(--red)' : 'var(--green)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// DATE helpers
+function todayStr() { return new Date().toISOString().split('T')[0]; }
+function parseDate(str) { return new Date(str + 'T00:00:00'); }
+
+// FORMAT money
+function fmt(n) { return '₹' + n.toLocaleString('en-IN'); }
+
+// RENDER TODAY
+function renderToday() {
+  const today = todayStr();
+  const entries = getEntries().filter(e => e.date === today);
+  const total = entries.reduce((s, e) => s + e.amt, 0);
+
+  document.getElementById('todayTotal').textContent = fmt(total);
+  document.getElementById('todayCount').textContent = entries.length;
+
+  // Budget bar
+  const budget = getBudget();
+  const bi = document.getElementById('budgetInput');
+  if (budget > 0) {
+    bi.value = budget;
+    const pct = Math.min((total / budget) * 100, 100);
+    const fill = document.getElementById('progressFill');
+    fill.style.width = pct + '%';
+    fill.className = 'progress-fill' + (pct >= 100 ? ' over' : pct >= 75 ? ' warn' : '');
+    document.getElementById('spentLbl').textContent = 'Kharch: ' + fmt(total);
+    document.getElementById('budgetLbl').textContent = 'Budget: ' + fmt(budget);
+    document.getElementById('budgetProgress').style.display = 'block';
+  }
+
+  const list = document.getElementById('todayList');
+  if (!entries.length) {
+    list.innerHTML = '<div class="empty-state"><div class="big">📭</div>Aaj koi kharcha nahi daala abhi!</div>';
+    return;
+  }
+  list.innerHTML = entries.slice().reverse().map(e => entryHTML(e)).join('');
+}
+
+// RENDER MONTH
+function renderMonth() {
+  populateFilters();
+  const m = parseInt(document.getElementById('monthSel').value);
+  const y = parseInt(document.getElementById('yearSelM').value);
+
+  const entries = getEntries().filter(e => {
+    const d = parseDate(e.date);
+    return d.getMonth() === m && d.getFullYear() === y;
+  });
+
+  const total = entries.reduce((s, e) => s + e.amt, 0);
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+  const avg = total / daysInMonth;
+
+  document.getElementById('monthTotal').textContent = fmt(total);
+  document.getElementById('monthAvg').textContent = fmt(Math.round(avg));
+
+  // Chart by category
+  const bycat = {};
+  CATS.forEach(c => bycat[c.id] = 0);
+  entries.forEach(e => { bycat[e.cat] = (bycat[e.cat] || 0) + e.amt; });
+  const maxVal = Math.max(...Object.values(bycat), 1);
+
+  const chartHTML = CATS.filter(c => bycat[c.id] > 0).sort((a, b) => bycat[b.id] - bycat[a.id]).map(c => `
+    <div class="chart-bar-row">
+      <div class="chart-bar-label">${c.emoji} ${c.label.split('/')[0].trim()}</div>
+      <div class="chart-bar-wrap"><div class="chart-bar-fill" style="width:${(bycat[c.id]/maxVal*100).toFixed(1)}%"></div></div>
+      <div class="chart-bar-amt">${fmt(bycat[c.id])}</div>
+    </div>`).join('');
+  document.getElementById('monthChart').innerHTML = chartHTML || '';
+
+  const list = document.getElementById('monthList');
+  if (!entries.length) {
+    list.innerHTML = '<div class="empty-state"><div class="big">📭</div>Is mahine koi kharcha nahi!</div>';
+    return;
+  }
+  list.innerHTML = entries.slice().reverse().map(e => entryHTML(e)).join('');
+}
+
+// RENDER YEAR
+function renderYear() {
+  populateFilters();
+  const y = parseInt(document.getElementById('yearSelY').value);
+  const entries = getEntries().filter(e => parseDate(e.date).getFullYear() === y);
+  const total = entries.reduce((s, e) => s + e.amt, 0);
+
+  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const monthHindi = ['Januari', 'Februari', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+  const byMonth = Array(12).fill(0);
+  entries.forEach(e => byMonth[parseDate(e.date).getMonth()] += e.amt);
+
+  const activeMonths = byMonth.filter(v => v > 0).length || 1;
+  document.getElementById('yearTotal').textContent = fmt(total);
+  document.getElementById('yearAvg').textContent = fmt(Math.round(total / activeMonths));
+
+  // Tip
+  if (total > 0) {
+    const topCatId = (() => {
+      const byCat = {};
+      entries.forEach(e => byCat[e.cat] = (byCat[e.cat] || 0) + e.amt);
+      return Object.entries(byCat).sort((a,b) => b[1]-a[1])[0]?.[0];
+    })();
+    const topCat = CATS.find(c => c.id === topCatId);
+    document.getElementById('yearTipText').textContent =
+      `Poore saal mein ${fmt(total)} kharch hua. Sabse zyada kharcha "${topCat?.label}" par gaya. Rozana average ${fmt(Math.round(total/365))} banta hai!`;
+  }
+
+  const yearList = document.getElementById('yearList');
+  yearList.innerHTML = byMonth.map((amt, i) => amt > 0 ? `
+    <div class="month-row">
+      <div class="m-name">${monthHindi[i]} ${y}</div>
+      <div class="m-amt">${fmt(amt)}</div>
+    </div>` : '').join('') || '<div class="empty-state"><div class="big">📭</div>Is saal koi kharcha nahi!</div>';
+}
+
+function entryHTML(e) {
+  return `<div class="entry-item">
+    <div class="entry-emoji">${e.emoji}</div>
+    <div class="entry-info">
+      <div class="entry-name">${e.label}${e.note ? ' – ' + e.note : ''}</div>
+      <div class="entry-meta">📅 ${e.date} ${e.time ? '• ⏰ ' + e.time : ''}</div>
+    </div>
+    <div class="entry-amt">${fmt(e.amt)}</div>
+    <button class="entry-del" onclick="deleteEntry(${e.id})">🗑️</button>
+  </div>`;
+}
+
+// POPULATE FILTERS
+function populateFilters() {
+  const monthNames = ['Januari', 'Februari', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const now = new Date();
+
+  const ms = document.getElementById('monthSel');
+  if (!ms.options.length) {
+    monthNames.forEach((n, i) => { const o = new Option(n, i); ms.add(o); });
+    ms.value = now.getMonth();
+  }
+
+  const entries = getEntries();
+  const years = [...new Set(entries.map(e => parseDate(e.date).getFullYear()))];
+  years.push(now.getFullYear());
+  const uniqYears = [...new Set(years)].sort((a, b) => b - a);
+
+  ['yearSelM', 'yearSelY'].forEach(id => {
+    const sel = document.getElementById(id);
+    const cur = sel.value;
+    sel.innerHTML = '';
+    uniqYears.forEach(y => sel.add(new Option(y, y)));
+    if (cur && uniqYears.includes(parseInt(cur))) sel.value = cur;
+    else sel.value = now.getFullYear();
+  });
+}
+
+function renderAll() {
+  renderToday();
+  renderMonth();
+  renderYear();
+}
+
+// INIT
+populateFilters();
+renderAll();
+</script>
+</body>
+</html>
